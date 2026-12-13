@@ -1,0 +1,12 @@
+{
+  "name": "ascii-3d-engine",
+  "version": "1.0.0",
+  "description": "A software 3D renderer that draws with ASCII characters, in the browser.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "mug": "node tools/make-mug.mjs > assets/mug.obj"
+  },
+  "license": "MIT"
+}

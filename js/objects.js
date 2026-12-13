@@ -1,0 +1,112 @@
+// The objects you can pick. Each material has three tones: shadow, mid and
+// lit. The renderer picks one from how bright a cell is, which gives the
+// flat three-colour print look.
+import {
+  Part, buildMesh, lathe, torusPart, spherePart, cubePart, knotPart, starPart, rng,
+} from './geometry.js';
+import { meshFromOBJ } from './obj.js';
+
+// Palette. The stage is Blue Crate, so every tone drawn on it has to be
+// light enough to read there.
+export const C = {
+  blue: '#293379',
+  red: '#b81817',
+  yellow: '#e5a300',
+  lettuce: '#a6af32',
+  bean: '#607829',
+  orange: '#ee7302',
+  cream: '#fbf1d9',
+  mist: '#8f9be0', // Blue Crate lifted, for things in the back
+  ink: '#2b2840',
+};
+
+const mat = (name, dark, mid, light) => ({ name, tones: [dark, mid, light] });
+
+export const OBJECTS = [
+  {
+    id: 'donut',
+    label: 'Donut',
+    note: 'A torus: a circle spun around an axis.',
+    build: () => buildMesh([torusPart(1, 0.45, 56, 24, 0)], [mat('dough', C.orange, C.yellow, C.cream)]),
+  },
+  {
+    id: 'cube',
+    label: 'Cube',
+    note: 'Six flat faces. Sharp edges keep their own normals.',
+    build: () => buildMesh([cubePart(1, 0)], [mat('box', C.lettuce, C.yellow, C.cream)]),
+  },
+  {
+    id: 'sphere',
+    label: 'Ball',
+    note: 'A half circle spun around Y. The poles are welded shut.',
+    build: () => buildMesh([spherePart(1, 36, 20, 0)], [mat('ball', C.mist, C.lettuce, C.cream)]),
+  },
+  {
+    id: 'knot',
+    label: 'Knot',
+    note: 'A tube pulled along a (2,3) torus knot curve.',
+    build: () => buildMesh([knotPart(2, 3, 240, 12, 0.36, 0)], [mat('knot', C.orange, C.orange, C.cream)]),
+  },
+  {
+    id: 'tree',
+    label: 'Tree',
+    note: 'Three cones, a trunk, baubles and a star: 33 parts, one z-buffer.',
+    build: buildTree,
+  },
+  {
+    id: 'mug',
+    label: 'Mug .obj',
+    note: 'Loaded from assets/mug.obj, a plain text file of v and f lines.',
+    async: true,
+    build: async () => {
+      const res = await fetch('assets/mug.obj');
+      if (!res.ok) throw new Error('mug.obj did not load');
+      return meshFromOBJ(await res.text(), mat('mug', C.mist, C.yellow, C.cream));
+    },
+  },
+];
+
+export const userMaterial = () => mat('yours', C.orange, C.yellow, C.cream);
+
+function buildTree() {
+  const mats = [
+    mat('needles', C.lettuce, C.lettuce, C.yellow),
+    mat('trunk', C.orange, C.orange, C.orange),
+    mat('orange bauble', C.orange, C.orange, C.cream),
+    mat('gold bauble', C.yellow, C.yellow, C.cream),
+    mat('star', C.yellow, C.cream, C.cream),
+  ];
+  const parts = [];
+  const tiers = [
+    [1.0, -0.55, 0.15],
+    [0.8, -0.15, 0.55],
+    [0.58, 0.25, 0.95],
+  ];
+  for (const [r, y0, y1] of tiers) {
+    parts.push(lathe([[0, y0], [r, y0], [r * 0.9, y0 + 0.06], [0, y1]], 40, 0));
+  }
+  parts.push(lathe([[0, -0.95], [0.17, -0.95], [0.17, -0.5], [0, -0.5]], 16, 1));
+  const rand = rng(7);
+  for (let i = 0; i < 28; i++) {
+    const tier = tiers[i % 3];
+    const [r, y0, y1] = tier;
+    const u = 0.15 + rand() * 0.55;
+    const y = y0 + u * (y1 - y0);
+    const rad = r * (1 - u) + 0.02;
+    const a = rand() * Math.PI * 2;
+    parts.push(spherePart(0.065, 10, 6, 2 + (i % 2), rad * Math.cos(a), y, rad * Math.sin(a)));
+  }
+  parts.push(starPart(0.2, 0.09, 0.08, 0, 1.08, 0, 4));
+  return buildMesh(parts, mats);
+}
+
+const cache = new Map();
+export async function getMesh(id) {
+  if (cache.has(id)) return cache.get(id);
+  const def = OBJECTS.find((o) => o.id === id);
+  const mesh = await def.build();
+  cache.set(id, mesh);
+  return mesh;
+}
+
+export { Part };
