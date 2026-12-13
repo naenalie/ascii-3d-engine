@@ -23,7 +23,7 @@ const ICONS = Object.fromEntries(
 
 // one short line under each step in the list
 const MODE_SUB = {
-  points: 'putar dengan R, bagi dengan z',
+  points: 'putar dengan R, bagi z',
   wire: 'garis antar sudut + z-buffer',
   depth: 'simpan 1/z terdekat per sel',
   normals: 'arah hadap tiap permukaan',
