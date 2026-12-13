@@ -465,14 +465,15 @@ input[type="range"]:focus-visible { outline: 2px solid var(--link); outline-offs
   .slide-head { max-width: 100%; }
   .lime-bar { font-size: 11px; padding: 5px 14px; }
 
-  .cover { min-height: 0; padding-top: 52px; padding-bottom: 0; }
+  .cover { min-height: 0; padding-top: 52px; padding-bottom: 14px; }
+  .br { flex-basis: 100%; height: 6px; }
   .cover .corner.tl { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ln { gap: 0 4px; }
   .ln2 { margin-top: 10px; }
   .f-hand { margin: 0 10px 8px; }
   .cover-sub { font-size: 13px; border-radius: 16px; padding: 8px 14px; margin-top: 16px; }
   .hills { height: 110px; }
-  .linkbar { width: 100%; margin-top: 70px; border-radius: 16px; font-size: 11px; padding: 7px 10px; justify-content: center; gap: 4px 8px; }
+  .linkbar { top: 0; width: 100%; margin-top: 70px; border-radius: 16px; font-size: 11px; padding: 7px 10px; justify-content: center; gap: 4px 8px; }
   .linkbar .hook { display: none; }
 
   .stage-grid { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
