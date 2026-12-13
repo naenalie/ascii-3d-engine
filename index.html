@@ -7,146 +7,218 @@
 <meta name="description" content="Mesin 3D buatan sendiri yang menggambar pakai karakter ASCII: matriks rotasi, proyeksi perspektif, z-buffer, dan pencahayaan yang diubah jadi huruf. Dibuat untuk kelas Grafika Komputer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Patrick+Hand+SC&family=Caveat:wght@700&family=Rubik:wght@900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=3">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23293379'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' font-weight='700' text-anchor='middle' fill='%23e5a300'%3E@%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&family=Doto:wght@900&family=Silkscreen:wght@400;700&family=Gochi+Hand&family=Pinyon+Script&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c2f8c'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' font-weight='700' text-anchor='middle' fill='%23e8f57c'%3E@%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
-<!-- hand-drawn wobble for every outline on the page -->
+<!-- stickers, drawn once and reused -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <filter id="rough-strong" x="-8%" y="-8%" width="116%" height="116%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
+  <symbol id="st-donut" viewBox="0 0 50 50"><g stroke="#111" stroke-width="2" stroke-linejoin="round"><ellipse cx="25" cy="27" rx="21" ry="15" fill="#e9b26a"/><path d="M6 24c2-9 11-13 19-13s17 4 19 13c-2 6-9 7-12 5-3 4-11 4-14 0-4 3-10 1-12-5z" fill="#ff8fb1"/><ellipse cx="25" cy="23.5" rx="6" ry="3.4" fill="#fff"/></g><path d="M13 19l3 1M33 16l2 2M37 24l3-1M16 27l1-2M27 30l2 1" stroke-width="2.4" stroke-linecap="round" stroke="#1f47d6"/><path d="M20 17l2-1M30 28l2-1" stroke-width="2.4" stroke-linecap="round" stroke="#9fd04a"/></symbol>
+  <symbol id="st-cube" viewBox="0 0 50 50"><g stroke="#111" stroke-width="2" stroke-linejoin="round"><path d="M25 6l17 9-17 9-17-9z" fill="#e8f57c"/><path d="M8 15l17 9v20L8 35z" fill="#9fd04a"/><path d="M42 15L25 24v20l17-9z" fill="#5e8f2a"/></g></symbol>
+  <symbol id="st-sphere" viewBox="0 0 50 50"><circle cx="25" cy="25" r="19" fill="#8ec5ff" stroke="#111" stroke-width="2"/><path d="M8 27c6 4 28 4 34 0" fill="none" stroke="#1f47d6" stroke-width="2"/><path d="M15 17c3-5 8-7 12-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="st-knot" viewBox="0 0 50 50"><g fill="none" stroke-linecap="round"><path d="M25 8c10 0 14 10 8 17s-20 9-22 0 8-14 16-10 10 16 2 20-18-4-14-12" stroke="#111" stroke-width="8.5"/><path d="M25 8c10 0 14 10 8 17s-20 9-22 0 8-14 16-10 10 16 2 20-18-4-14-12" stroke="#ff5a4a" stroke-width="4.5"/></g></symbol>
+  <symbol id="st-tree" viewBox="0 0 50 50"><g stroke="#111" stroke-width="2" stroke-linejoin="round"><path d="M25 7l9 12h-4l8 11h-5l8 11H9l8-11h-5l8-11h-4z" fill="#6c9131"/><rect x="21" y="41" width="8" height="6" fill="#b5652a"/><path d="M25 1.5l1.7 3.4 3.8.6-2.7 2.6.6 3.7-3.4-1.8-3.4 1.8.6-3.7-2.7-2.6 3.8-.6z" fill="#e8f57c"/></g><circle cx="20" cy="31" r="2.2" fill="#ff5a4a"/><circle cx="30" cy="23" r="2.2" fill="#fff"/><circle cx="31" cy="36" r="2.2" fill="#8ec5ff"/></symbol>
+  <symbol id="st-mug" viewBox="0 0 50 50"><g stroke="#111" stroke-width="2"><path d="M34 18c10-1 10 16 0 14" fill="none" stroke-width="4.5"/><path d="M9 11h26l-2 32H11z" fill="#fff"/><path d="M9.6 21h24.8l-.6 8H10.2z" fill="#1f47d6"/></g><path d="M18 8c-2-3 2-4 0-7M25 8c-2-3 2-4 0-7" fill="none" stroke="#8ec5ff" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="st-upload" viewBox="0 0 50 50"><g stroke="#111" stroke-width="2" stroke-linejoin="round"><path d="M10 6h21l9 9v29H10z" fill="#fff"/><path d="M31 6v9h9" fill="#e8f57c"/></g><path d="M25 38V22M19 28l6-6 6 6" fill="none" stroke="#1f47d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="st-sprout" viewBox="0 0 50 50"><g stroke="#111" stroke-width="1.8" stroke-linejoin="round"><path d="M25 48V24" fill="none" stroke="#5e8f2a" stroke-width="3"/><path d="M25 26C24 14 14 8 4 10c1 10 10 17 21 16z" fill="#9fd04a"/><path d="M25 22c1-9 9-15 19-14-1 9-9 14-19 14z" fill="#c8e86a"/></g></symbol>
+  <symbol id="st-think" viewBox="0 0 50 50"><circle cx="25" cy="25" r="21" fill="#e8f57c" stroke="#111" stroke-width="2"/><circle cx="18" cy="20" r="2.4" fill="#111"/><circle cx="32" cy="20" r="2.4" fill="#111"/><path d="M17 33c4-2 10-2 16 1" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><path d="M38 4c5 0 8 3 8 6 0 4-5 4-5 8" fill="none" stroke="#1f47d6" stroke-width="2.6" stroke-linecap="round"/><circle cx="41" cy="22.5" r="1.7" fill="#1f47d6"/></symbol>
+  <symbol id="st-spark" viewBox="0 0 20 20"><path d="M10 1v18M1 10h18M3.6 3.6l12.8 12.8M16.4 3.6L3.6 16.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="10" r="2" fill="#fff"/></symbol>
 </svg>
 
-<header class="top">
-  <span class="pill">grafika komputer <b>ツ</b></span>
-  <h1>ASCII 3D <span class="script">mesin</span></h1>
-  <p class="lede">Renderer 3D kecil yang ditulis dari nol. Tanpa WebGL, tanpa library. Setiap frame diputar, diproyeksikan, diuji kedalamannya, dan diberi cahaya, lalu dicetak dengan huruf.</p>
+<!-- pen doodles around the page -->
+<div class="doodles" aria-hidden="true">
+  <svg class="dd dd-flower" viewBox="0 0 160 160"><path d="M80 62c-6-30 8-52 22-44s4 34-12 46c24-16 52-10 50 6s-32 18-46 6c18 18 16 48 0 48s-20-28-12-46c-14 22-46 28-50 12s22-28 44-22c-24-8-40-30-28-40s32 8 32 34z"/><circle cx="84" cy="74" r="12"/></svg>
+  <svg class="dd dd-grid" viewBox="0 0 120 220"><path d="M4 6h110M2 48h114M5 92h108M3 136h112M4 180h110M8 2v214M50 4v212M92 3v214"/></svg>
+  <svg class="dd dd-grid2" viewBox="0 0 120 220"><path d="M4 8h110M3 50h112M5 94h108M3 138h112M8 3v214M50 4v212M92 2v214"/></svg>
+  <svg class="dd dd-cloud" viewBox="0 0 160 90"><path d="M20 76c-18 0-18-26 0-28-2-22 26-30 38-14 6-24 46-24 50 2 20-8 38 8 30 26 16 4 12 22-4 22z"/></svg>
+  <svg class="dd dd-scribble" viewBox="0 0 120 60"><path d="M6 50c10-40 20-40 22 0 2-40 14-40 18 0 4-40 16-40 20 0 4-40 16-40 20 0 4-40 14-40 22 0"/></svg>
+</div>
+
+<header class="mast">
+  <div class="mast-left">
+    <p class="mast-word">ASCII<span class="mast-han">·3D</span>
+      <svg class="mast-doodle" viewBox="0 0 60 50" aria-hidden="true"><path d="M8 18l22-12 22 12-22 12z M8 18v20l22 12 22-12V18 M30 30v20"/><path d="M22 22l2 1M36 21l2-1"/></svg>
+    </p>
+    <p class="mast-bar">Matriks | Proyeksi | Cahaya</p>
+  </div>
+  <p class="mast-num">05</p>
 </header>
 
-<main class="app">
-  <div class="sky" aria-hidden="true">
-    <svg class="cloud c1" viewBox="0 0 120 50"><path d="M14 40c-10 0-12-14-2-16 0-12 16-14 21-6 4-12 24-12 27 0 6-6 20-2 18 8 12 0 14 14 2 14z"/></svg>
-    <svg class="cloud c2" viewBox="0 0 120 50"><path d="M14 40c-10 0-12-14-2-16 0-12 16-14 21-6 4-12 24-12 27 0 6-6 20-2 18 8 12 0 14 14 2 14z"/></svg>
-    <svg class="cloud c3" viewBox="0 0 120 50"><path d="M14 40c-10 0-12-14-2-16 0-12 16-14 21-6 4-12 24-12 27 0 6-6 20-2 18 8 12 0 14 14 2 14z"/></svg>
-  </div>
+<main class="deck">
 
-  <div class="topbar">
-    <div class="datetag rough-box" id="objTag"><span class="tag-hole"></span><small>sekarang</small><b id="objTagName">donat</b></div>
-    <div class="wallet rough-box"><span id="fps">60</span><small>fps</small></div>
-    <div class="topbar-right">
-      <button class="icon-btn" id="copyBtn" title="Salin frame sebagai teks">salin</button>
-      <button class="icon-btn" id="pngBtn" title="Simpan frame sebagai gambar">simpan</button>
-    </div>
-  </div>
+  <!-- 1. cover -->
+  <section class="slide cover">
+    <span class="corner tl">grafika komputer · tugas mandiri</span>
+    <span class="corner tr">2026.12.13</span>
+    <svg class="spark s1"><use href="#st-spark"/></svg><svg class="spark s2"><use href="#st-spark"/></svg>
+    <svg class="spark s3"><use href="#st-spark"/></svg><svg class="spark s4"><use href="#st-spark"/></svg>
 
-  <nav class="chain" aria-label="Tahap pipeline">
-    <svg class="chain-line" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 12 H600" />
-    </svg>
-    <div class="chain-tags" id="modes"></div>
-  </nav>
+    <h1 class="cover-title">
+      <span class="ln ln1">
+        <span class="f-chunk">MESIN</span><span class="f-paper">Ascii</span><span class="f-dots">3D</span><svg class="sticker st-sprout"><use href="#st-sprout"/></svg>
+      </span>
+      <span class="ln ln2">
+        <span class="f-hand">dari nol</span><span class="f-pixel">D<svg class="sticker in-word"><use href="#st-donut"/></svg>NAT</span><span class="f-script">&amp;</span><span class="f-pixel">KUBUS</span><svg class="sticker st-cube"><use href="#st-cube"/></svg>
+      </span>
+    </h1>
+    <p class="cover-sub">Mesin 3D kecil yang menggambar pakai huruf. Tanpa WebGL, tanpa library, semua ditulis dari nol.</p>
 
-  <section class="layout">
-    <article class="card stage-card">
-      <span class="pushpin" aria-hidden="true"></span>
-      <h2 class="card-title" id="stageTitle">Donat</h2>
-      <span class="chip" id="triChip">2.688 segitiga</span>
-      <div class="screen-wrap rough-box" id="screenWrap">
-        <canvas id="screen" aria-label="Objek 3D yang digambar dengan karakter ASCII. Geser untuk memutarnya."></canvas>
-        <div class="drop-note" id="dropNote">lepas file .obj di sini</div>
-      </div>
-      <p class="step-note" id="stepNote"></p>
-
-      <div class="toggles">
-        <label class="doodle-toggle"><input type="checkbox" id="cull" checked><span class="doodle d-cull"></span><span>sembunyikan sisi belakang</span></label>
-        <label class="doodle-toggle"><input type="checkbox" id="smooth" checked><span class="doodle d-smooth"></span><span>normal halus</span></label>
-        <label class="doodle-toggle"><input type="checkbox" id="xray"><span class="doodle d-xray"></span><span>tampilkan garis tersembunyi</span></label>
-      </div>
-
-      <div class="actions">
-        <button class="tape-btn" id="spinBtn" aria-pressed="true"><span class="tape" aria-hidden="true"></span><span id="spinLabel">berhenti berputar</span></button>
-        <button class="ticket-btn" id="resetBtn">✦ atur ulang ✦</button>
-      </div>
-      <p class="hint">geser gambarnya untuk memutar · scroll atau cubit untuk mendekat</p>
-    </article>
-
-    <section class="plot" aria-label="Pengaturan">
-      <div class="fence-top" aria-hidden="true"></div>
-
-      <div class="note n1">
-        <span class="pin pin-red" aria-hidden="true"></span>
-        <h3>cahaya</h3>
-        <label class="slider"><span>keliling <output id="azOut">-35°</output></span><input type="range" id="az" min="-180" max="180" value="-35"></label>
-        <label class="slider"><span>ketinggian <output id="elOut">35°</output></span><input type="range" id="el" min="-80" max="85" value="35"></label>
-      </div>
-
-      <div class="note n2">
-        <span class="pin pin-blue" aria-hidden="true"></span>
-        <h3>lensa</h3>
-        <label class="slider"><span>sudut pandang <output id="fovOut">55°</output></span><input type="range" id="fov" min="20" max="110" value="55"></label>
-        <label class="slider"><span>jarak <output id="distOut">2.7</output></span><input type="range" id="dist" min="22" max="70" value="27"></label>
-      </div>
-
-      <div class="note n3">
-        <span class="pin pin-yellow" aria-hidden="true"></span>
-        <h3>tinta</h3>
-        <div class="ramps" id="ramps"></div>
-        <label class="own-ramp"><span>buatanmu sendiri, gelap ke terang</span><input type="text" id="ownRamp" maxlength="40" spellcheck="false" placeholder=" .oO@"></label>
-        <label class="slider"><span>ukuran huruf <output id="sizeOut">12px</output></span><input type="range" id="size" min="7" max="18" value="12"></label>
-      </div>
-
-      <div class="receipt" aria-live="off">
-        <h3>matematikanya, langsung</h3>
-        <div class="mat-row">
-          <span class="mat-label">R =</span>
-          <div class="matrix" id="matrix"></div>
-        </div>
-        <p class="formula">x' = <b id="fOut">1.92</b> · x / z<br>y' = <b id="fOut2">1.92</b> · y / z</p>
-        <p class="formula">L = (<span id="lOut">-0.47, 0.57, -0.67</span>)</p>
-        <p class="formula small" id="statOut">sel 0 · digambar 0 · dibuang 0</p>
-      </div>
-    </section>
+    <div class="hills" aria-hidden="true"></div>
+    <nav class="linkbar">
+      <span class="hook" aria-hidden="true">↳</span>
+      <a href="#panggung">COBA MESINNYA</a><span class="sep">/</span>
+      <a href="https://github.com/naenalie/ascii-3d-engine">KODE DI GITHUB</a><span class="sep">/</span>
+      <a href="#tanya">MATEMATIKANYA</a>
+    </nav>
   </section>
 
-  <nav class="dock" aria-label="Objek" id="objects"></nav>
-  <div class="watermark-row">
-    <a class="watermark" href="https://github.com/naenalie" title="dibuat oleh naenalie">
-      <span class="wm-string" aria-hidden="true"></span>
-    <svg class="koala" viewBox="0 0 64 64" aria-hidden="true">
-      <g stroke-width="2.5" stroke-linejoin="round">
-        <circle class="k-ear" cx="13" cy="22" r="11"/>
-        <circle class="k-ear" cx="51" cy="22" r="11"/>
-        <circle class="k-ear-in" cx="14" cy="23" r="5.5"/>
-        <circle class="k-ear-in" cx="50" cy="23" r="5.5"/>
-        <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18"/>
-      </g>
-      <ellipse class="k-nose" cx="32" cy="38" rx="6" ry="7.5"/>
-      <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#fff" opacity=".7"/>
-      <circle class="k-eye" cx="22.5" cy="33" r="2.4"/>
-      <circle class="k-eye" cx="41.5" cy="33" r="2.4"/>
-      <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2"/>
-      <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2"/>
-      <path class="k-mouth" d="M29 47.5q3 2.4 6 0"/>
-    </svg>
-      <span class="wm-name">naenalie</span>
-    </a>
-  </div>
-  <div class="grass" aria-hidden="true"></div>
-  <input type="file" id="objFile" accept=".obj,text/plain" hidden>
+  <!-- 2. the engine -->
+  <section class="slide stage" id="panggung">
+    <span class="corner tr tags">
+      <span class="tag">● <span id="fps">60</span> fps</span>
+      <button class="tag tag-btn" id="copyBtn" title="Salin frame sebagai teks">⧉ salin</button>
+      <button class="tag tag-btn" id="pngBtn" title="Simpan frame sebagai gambar">↓ simpan</button>
+    </span>
+    <div class="slide-head">
+      <span class="lime-bar">MESIN 3D</span>
+      <span class="amp-row"><span class="amp">&amp;</span><span class="lime-bar" id="stageTitle">Donat</span></span>
+    </div>
+
+    <div class="stage-grid">
+      <aside class="toc">
+        <p class="toc-title">daftar tahap</p>
+        <div class="toc-rows" id="modes"></div>
+        <div class="card check-card">
+          <h3 class="card-head">TAMPILAN</h3>
+          <label class="check"><input type="checkbox" id="cull" checked><span>sembunyikan sisi belakang</span></label>
+          <label class="check"><input type="checkbox" id="smooth" checked><span>normal halus</span></label>
+          <label class="check"><input type="checkbox" id="xray"><span>tampilkan garis tersembunyi</span></label>
+        </div>
+      </aside>
+
+      <div class="center">
+        <div class="window">
+          <div class="win-bar">
+            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="win-title"><b id="objTagName">donat</b>.obj · mesin 3D</span>
+            <span class="win-chip" id="triChip">2.688 segitiga</span>
+          </div>
+          <div class="screen-wrap" id="screenWrap">
+            <canvas id="screen" aria-label="Objek 3D yang digambar dengan karakter ASCII. Geser untuk memutarnya."></canvas>
+            <div class="drop-note" id="dropNote">lepas file .obj di sini</div>
+          </div>
+          <div class="win-foot">
+            <button class="pill-btn lime" id="spinBtn" aria-pressed="true"><span id="spinLabel">berhenti berputar</span></button>
+            <button class="pill-btn" id="resetBtn">atur ulang</button>
+            <span class="hint">geser untuk memutar · scroll atau cubit untuk mendekat</span>
+          </div>
+        </div>
+        <div class="reply"><span class="hook" aria-hidden="true">↳</span><p id="stepNote"></p></div>
+      </div>
+
+      <aside class="settings">
+        <div class="card check-card">
+          <h3 class="card-head">CAHAYA</h3>
+          <label class="slider"><span>keliling <output id="azOut">-35°</output></span><input type="range" id="az" min="-180" max="180" value="-35"></label>
+          <label class="slider"><span>ketinggian <output id="elOut">35°</output></span><input type="range" id="el" min="-80" max="85" value="35"></label>
+        </div>
+        <div class="card check-card">
+          <h3 class="card-head">LENSA</h3>
+          <label class="slider"><span>sudut pandang <output id="fovOut">55°</output></span><input type="range" id="fov" min="20" max="110" value="55"></label>
+          <label class="slider"><span>jarak <output id="distOut">2.7</output></span><input type="range" id="dist" min="22" max="70" value="27"></label>
+        </div>
+        <div class="card check-card">
+          <h3 class="card-head">TINTA</h3>
+          <div class="ramps" id="ramps"></div>
+          <label class="own-ramp"><span>buatanmu, gelap ke terang</span><input type="text" id="ownRamp" maxlength="40" spellcheck="false" placeholder=" .oO@"></label>
+          <label class="slider"><span>ukuran huruf <output id="sizeOut">12px</output></span><input type="range" id="size" min="7" max="18" value="12"></label>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. objects -->
+  <section class="slide objs">
+    <span class="corner tr">tujuh pilihan</span>
+    <div class="slide-head">
+      <span class="lime-bar">OBJEK</span>
+      <span class="lime-bar">UNTUK</span>
+      <span class="lime-bar">DIGAMBAR</span>
+    </div>
+    <p class="quote-bar">“ klik salah satu, atau lepas file .obj milikmu ke layar ”</p>
+    <nav class="obj-row" id="objects" aria-label="Objek"></nav>
+    <div class="hills low" aria-hidden="true"></div>
+  </section>
+
+  <!-- 4. math, live -->
+  <section class="slide qa" id="tanya">
+    <span class="corner tr">langsung dari mesinnya</span>
+    <div class="slide-head">
+      <span class="lime-bar">PERTANYAAN</span>
+      <span class="lime-bar">SEPUTAR</span>
+      <span class="amp-row"><span class="lime-bar">SOAL</span><span class="lime-bar">MATEMATIKA</span></span>
+    </div>
+    <div class="qa-grid">
+      <div class="qa-side">
+        <svg class="sticker big"><use href="#st-think"/></svg>
+        <div class="card side-card">
+          <p class="side-title">Angka di sini hidup</p>
+          <p>Semua nilai di kanan dibaca dari mesinnya tiap 0,15 detik. Putar objeknya dan lihat matriks R ikut berubah.</p>
+        </div>
+      </div>
+      <div class="qa-list" aria-live="off">
+        <p class="q">Bagaimana titik diputar?</p>
+        <div class="a"><span class="hook" aria-hidden="true">↳</span><span class="mat-label">R =</span><div class="matrix" id="matrix"></div></div>
+        <p class="q">Bagaimana 3D jadi 2D?</p>
+        <div class="a"><span class="hook" aria-hidden="true">↳</span><p class="formula">x' = <b id="fOut">1.92</b> · x / z &nbsp;&nbsp; y' = <b id="fOut2">1.92</b> · y / z</p></div>
+        <p class="q">Dari mana cahayanya datang?</p>
+        <div class="a"><span class="hook" aria-hidden="true">↳</span><p class="formula">L = (<span id="lOut">-0.47, 0.57, -0.67</span>)</p></div>
+        <p class="q">Berapa yang digambar frame ini?</p>
+        <div class="a"><span class="hook" aria-hidden="true">↳</span><p class="formula small" id="statOut">sel 0 · digambar 0 · dibuang 0</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. closing -->
+  <section class="slide thanks">
+    <svg class="spark s1"><use href="#st-spark"/></svg><svg class="spark s3"><use href="#st-spark"/></svg>
+    <h2 class="thanks-title">
+      <span class="ln"><span class="tile">T</span><span class="f-chunk">ERIMA KAS</span><svg class="sticker in-word"><use href="#st-knot"/></svg><span class="f-chunk">H</span></span>
+      <span class="ln"><svg class="sticker st-ball"><use href="#st-sphere"/></svg><span class="f-dots">SUDAH</span><span class="f-hand big">MAMPIR</span></span>
+    </h2>
+    <div class="thanks-rows">
+      <div class="rows">
+        <p class="row"><span class="hook" aria-hidden="true">↳</span><span class="row-text">Mau lihat kodenya? Semuanya terbuka.</span><span class="tick" aria-hidden="true"></span><a href="https://github.com/naenalie/ascii-3d-engine">ascii-3d-engine</a></p>
+        <p class="row"><span class="hook" aria-hidden="true">↳</span><span class="row-text">Dibuat dari nol untuk kelas Grafika Komputer.</span><span class="tick" aria-hidden="true"></span><a href="https://github.com/naenalie">naenalie</a></p>
+      </div>
+      <a class="watermark" href="https://github.com/naenalie" title="dibuat oleh naenalie">
+        <svg class="koala" viewBox="0 0 64 64" aria-hidden="true">
+          <g stroke-width="2.5" stroke-linejoin="round">
+            <circle class="k-ear" cx="13" cy="22" r="11"/>
+            <circle class="k-ear" cx="51" cy="22" r="11"/>
+            <circle class="k-ear-in" cx="14" cy="23" r="5.5"/>
+            <circle class="k-ear-in" cx="50" cy="23" r="5.5"/>
+            <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18"/>
+          </g>
+          <ellipse class="k-nose" cx="32" cy="38" rx="6" ry="7.5"/>
+          <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#fff" opacity=".7"/>
+          <circle class="k-eye" cx="22.5" cy="33" r="2.4"/>
+          <circle class="k-eye" cx="41.5" cy="33" r="2.4"/>
+          <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2"/>
+          <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2"/>
+          <path class="k-mouth" d="M29 47.5q3 2.4 6 0"/>
+        </svg>
+        <span class="wm-name">naenalie</span>
+      </a>
+    </div>
+    <p class="license">kode berlisensi MIT</p>
+  </section>
+
 </main>
 
-<footer class="foot">
-  <p>dibuat dari nol oleh <a href="https://github.com/naenalie">naenalie</a> · <a href="https://github.com/naenalie/ascii-3d-engine">kode di GitHub</a> · MIT</p>
-</footer>
-
-<script type="module" src="js/app.js?v=3"></script>
+<input type="file" id="objFile" accept=".obj,text/plain" hidden>
+<script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

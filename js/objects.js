@@ -6,18 +6,18 @@ import {
 } from './geometry.js';
 import { meshFromOBJ } from './obj.js';
 
-// Palette. The stage is Blue Crate, so every tone drawn on it has to be
-// light enough to read there.
+// Palette. The stage is a cobalt screen inside a sky-blue page, so every
+// tone drawn on it has to be light enough to read there.
 export const C = {
-  blue: '#293379',
-  red: '#b81817',
-  yellow: '#e5a300',
-  lettuce: '#a6af32',
-  bean: '#607829',
-  orange: '#ee7302',
-  cream: '#fbf1d9',
-  mist: '#8f9be0', // Blue Crate lifted, for things in the back
-  ink: '#2b2840',
+  blue: '#1c2f8c', // the screen itself
+  red: '#ff5a4a',
+  yellow: '#e8f57c', // lime label colour
+  lettuce: '#9fd04a', // grass
+  bean: '#5e8f2a',
+  orange: '#ffa04d',
+  cream: '#ffffff',
+  mist: '#8ec5ff', // sky, for things in the back
+  ink: '#111111',
 };
 
 const mat = (name, dark, mid, light) => ({ name, tones: [dark, mid, light] });

@@ -17,14 +17,17 @@ const MODE_INFO = {
 
 const RAMP_NAMES = { classic: 'klasik', donut: 'donat', blocks: 'blok', dense: 'rapat', binary: 'biner' };
 
-const ICONS = {
-  donut: '<svg viewBox="0 0 50 50"><ellipse cx="25" cy="27" rx="21" ry="15" fill="#ee7302" stroke="#2b2840" stroke-width="2.5"/><ellipse cx="25" cy="25" rx="18" ry="11" fill="#f5b8c4" stroke="#2b2840" stroke-width="2"/><ellipse cx="25" cy="25" rx="6" ry="3.6" fill="#fbf1d9" stroke="#2b2840" stroke-width="2.5"/><path d="M14 20l2 1M33 18l1 2M36 27l2-1M17 30l1-2" stroke="#2b2840" stroke-width="2" stroke-linecap="round"/></svg>',
-  cube: '<svg viewBox="0 0 50 50" stroke="#2b2840" stroke-width="2.5" stroke-linejoin="round"><path d="M25 6l17 9v20l-17 9-17-9V15z" fill="#e5a300"/><path d="M8 15l17 9 17-9" fill="none"/><path d="M25 24v20" /><path d="M25 24l17-9v20l-17 9z" fill="#ee7302"/></svg>',
-  sphere: '<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="19" fill="#a6af32" stroke="#2b2840" stroke-width="2.5"/><path d="M15 18c3-5 8-7 12-6" fill="none" stroke="#fbf1d9" stroke-width="3.5" stroke-linecap="round"/></svg>',
-  knot: '<svg viewBox="0 0 50 50" fill="none" stroke-linecap="round"><path d="M25 8c10 0 14 10 8 17s-20 9-22 0 8-14 16-10 10 16 2 20-18-4-14-12" stroke="#2b2840" stroke-width="8"/><path d="M25 8c10 0 14 10 8 17s-20 9-22 0 8-14 16-10 10 16 2 20-18-4-14-12" stroke="#b81817" stroke-width="4"/></svg>',
-  tree: '<svg viewBox="0 0 50 50" stroke="#2b2840" stroke-width="2.5" stroke-linejoin="round"><path d="M25 6l9 12h-4l8 11h-5l8 11H9l8-11h-5l8-11h-4z" fill="#607829"/><rect x="21" y="40" width="8" height="7" fill="#b81817"/><circle cx="20" cy="30" r="2" fill="#e5a300"/><circle cx="30" cy="22" r="2" fill="#ee7302"/><circle cx="31" cy="35" r="2" fill="#e5a300"/></svg>',
-  mug: '<svg viewBox="0 0 50 50" stroke="#2b2840" stroke-width="2.5"><path d="M34 18c9-1 9 15 0 14" fill="none" stroke-width="4"/><path d="M9 12h26l-2 30H11z" fill="#9fb3f0"/><circle cx="22" cy="27" r="5" fill="#b81817"/><path d="M22 22l1-3" /></svg>',
-  upload: '<svg viewBox="0 0 50 50" fill="none" stroke="#2b2840" stroke-width="2.5" stroke-linejoin="round"><path d="M8 15h34v25H8z" fill="#fbf1d9"/><path d="M8 15l17 13 17-13"/><path d="M25 3v12M20 8l5-5 5 5" stroke-linecap="round"/></svg>',
+const ICONS = Object.fromEntries(
+  ['donut', 'cube', 'sphere', 'knot', 'tree', 'mug', 'upload'].map((k) => [k, `<svg class="sticker" aria-hidden="true"><use href="#st-${k}"/></svg>`]),
+);
+
+// one short line under each step in the list
+const MODE_SUB = {
+  points: 'putar dengan R, bagi dengan z',
+  wire: 'garis antar sudut + z-buffer',
+  depth: 'simpan 1/z terdekat per sel',
+  normals: 'arah hadap tiap permukaan',
+  shade: 'cahaya · normal jadi huruf',
 };
 
 const state = {
@@ -54,9 +57,9 @@ function buildModes() {
   const box = $('modes');
   MODES.forEach((m, i) => {
     const b = document.createElement('button');
-    b.className = 'chain-tag';
+    b.className = 'step-row';
     b.dataset.mode = m;
-    b.innerHTML = `<span><span class="num">0${i + 1}</span><br><span class="word${MODE_INFO[m][0].length > 7 ? ' long' : ''}">${MODE_INFO[m][0]}</span></span>`;
+    b.innerHTML = `<span class="step-pill">Tahap 0${i + 1}</span><span class="step-bar">${MODE_INFO[m][0]}</span><span class="step-sub">✣ ${MODE_SUB[m]}</span>`;
     b.addEventListener('click', () => setMode(m));
     box.append(b);
   });
@@ -69,7 +72,7 @@ function buildRamps() {
     b.className = 'ramp-btn';
     b.dataset.ramp = key;
     const sample = RAMPS[key].length > 12 ? RAMPS[key].slice(0, 6) + '…' + RAMPS[key].slice(-3) : RAMPS[key];
-    b.innerHTML = `${label}<code></code>`;
+    b.innerHTML = `<span class="box" aria-hidden="true"></span><span class="ramp-name">${label}</span><code></code>`;
     b.querySelector('code').textContent = sample;
     b.addEventListener('click', () => {
       state.rampName = key;
@@ -94,17 +97,17 @@ function buildRamps() {
 
 function buildDock() {
   const box = $('objects');
-  for (const o of OBJECTS) {
+  OBJECTS.forEach((o, i) => {
     const b = document.createElement('button');
     b.className = 'dock-item';
     b.dataset.obj = o.id;
-    b.innerHTML = `${ICONS[o.id]}<span>${o.label}</span>`;
+    b.innerHTML = `<span class="num">( 0${i + 1} )</span>${ICONS[o.id]}<span class="obj-name">${o.label}</span><small>${o.note}</small>`;
     b.addEventListener('click', () => loadObject(o.id));
     box.append(b);
-  }
+  });
   const up = document.createElement('button');
   up.className = 'dock-item upload';
-  up.innerHTML = `${ICONS.upload}<span>.obj milikmu</span>`;
+  up.innerHTML = `<span class="num">( 07 )</span>${ICONS.upload}<span class="obj-name">.obj milikmu</span><small>Pilih file .obj dari komputermu. Maksimal 8 MB.</small>`;
   up.addEventListener('click', () => $('objFile').click());
   box.append(up);
 }
@@ -112,7 +115,7 @@ function buildDock() {
 // ---------------------------------------------------------- state changes
 function setMode(m) {
   state.mode = m;
-  for (const b of document.querySelectorAll('.chain-tag')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
+  for (const b of document.querySelectorAll('.step-row')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
   $('stepNote').innerHTML = MODE_INFO[m][1];
 }
 
