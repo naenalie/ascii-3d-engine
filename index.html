@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ASCII 3D · a rasterizer that draws with letters</title>
-<meta name="description" content="A 3D engine written from scratch that draws with ASCII characters: rotation matrices, perspective projection, a z-buffer and lighting mapped to letters. Built for a computer graphics class.">
+<title>ASCII 3D · mesin 3D yang menggambar pakai huruf</title>
+<meta name="description" content="Mesin 3D buatan sendiri yang menggambar pakai karakter ASCII: matriks rotasi, proyeksi perspektif, z-buffer, dan pencahayaan yang diubah jadi huruf. Dibuat untuk kelas Grafika Komputer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Patrick+Hand+SC&family=Caveat:wght@700&family=Rubik:wght@900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23293379'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='36' font-weight='700' text-anchor='middle' fill='%23e5a300'%3E@%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -27,8 +27,8 @@
 
 <header class="top">
   <span class="pill">grafika komputer <b>ツ</b></span>
-  <h1>ASCII 3D <span class="script">engine</span></h1>
-  <p class="lede">A tiny 3D renderer written from zero. No WebGL, no libraries. Every frame is rotated, projected, depth-tested and lit, then printed with letters.</p>
+  <h1>ASCII 3D <span class="script">mesin</span></h1>
+  <p class="lede">Renderer 3D kecil yang ditulis dari nol. Tanpa WebGL, tanpa library. Setiap frame diputar, diproyeksikan, diuji kedalamannya, dan diberi cahaya, lalu dicetak dengan huruf.</p>
 </header>
 
 <main class="app">
@@ -39,15 +39,15 @@
   </div>
 
   <div class="topbar">
-    <div class="datetag rough-box" id="objTag"><span class="tag-hole"></span><small>now</small><b id="objTagName">donut</b></div>
+    <div class="datetag rough-box" id="objTag"><span class="tag-hole"></span><small>sekarang</small><b id="objTagName">donat</b></div>
     <div class="wallet rough-box"><span id="fps">60</span><small>fps</small></div>
     <div class="topbar-right">
-      <button class="icon-btn" id="copyBtn" title="Copy the frame as text">copy</button>
-      <button class="icon-btn" id="pngBtn" title="Save the frame as a picture">save</button>
+      <button class="icon-btn" id="copyBtn" title="Salin frame sebagai teks">salin</button>
+      <button class="icon-btn" id="pngBtn" title="Simpan frame sebagai gambar">simpan</button>
     </div>
   </div>
 
-  <nav class="chain" aria-label="Pipeline steps">
+  <nav class="chain" aria-label="Tahap pipeline">
     <svg class="chain-line" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 12 H600" />
     </svg>
@@ -57,74 +57,96 @@
   <section class="layout">
     <article class="card stage-card">
       <span class="pushpin" aria-hidden="true"></span>
-      <h2 class="card-title" id="stageTitle">The donut</h2>
-      <span class="chip" id="triChip">2,688 triangles</span>
+      <h2 class="card-title" id="stageTitle">Donat</h2>
+      <span class="chip" id="triChip">2.688 segitiga</span>
       <div class="screen-wrap rough-box" id="screenWrap">
-        <canvas id="screen" aria-label="3D object drawn with ASCII characters. Drag to turn it."></canvas>
-        <div class="drop-note" id="dropNote">drop your .obj here</div>
+        <canvas id="screen" aria-label="Objek 3D yang digambar dengan karakter ASCII. Geser untuk memutarnya."></canvas>
+        <div class="drop-note" id="dropNote">lepas file .obj di sini</div>
       </div>
       <p class="step-note" id="stepNote"></p>
 
       <div class="toggles">
-        <label class="doodle-toggle"><input type="checkbox" id="cull" checked><span class="doodle d-cull"></span><span>hide back faces</span></label>
-        <label class="doodle-toggle"><input type="checkbox" id="smooth" checked><span class="doodle d-smooth"></span><span>smooth normals</span></label>
-        <label class="doodle-toggle"><input type="checkbox" id="xray"><span class="doodle d-xray"></span><span>show hidden lines</span></label>
+        <label class="doodle-toggle"><input type="checkbox" id="cull" checked><span class="doodle d-cull"></span><span>sembunyikan sisi belakang</span></label>
+        <label class="doodle-toggle"><input type="checkbox" id="smooth" checked><span class="doodle d-smooth"></span><span>normal halus</span></label>
+        <label class="doodle-toggle"><input type="checkbox" id="xray"><span class="doodle d-xray"></span><span>tampilkan garis tersembunyi</span></label>
       </div>
 
       <div class="actions">
-        <button class="tape-btn" id="spinBtn" aria-pressed="true"><span class="tape" aria-hidden="true"></span><span id="spinLabel">stop spinning</span></button>
-        <button class="ticket-btn" id="resetBtn">✦ reset view ✦</button>
+        <button class="tape-btn" id="spinBtn" aria-pressed="true"><span class="tape" aria-hidden="true"></span><span id="spinLabel">berhenti berputar</span></button>
+        <button class="ticket-btn" id="resetBtn">✦ atur ulang ✦</button>
       </div>
-      <p class="hint">drag the picture to turn it · scroll or pinch to move closer</p>
+      <p class="hint">geser gambarnya untuk memutar · scroll atau cubit untuk mendekat</p>
     </article>
 
-    <section class="plot" aria-label="Controls">
+    <section class="plot" aria-label="Pengaturan">
       <div class="fence-top" aria-hidden="true"></div>
 
       <div class="note n1">
         <span class="pin pin-red" aria-hidden="true"></span>
-        <h3>light</h3>
-        <label class="slider"><span>around <output id="azOut">-35°</output></span><input type="range" id="az" min="-180" max="180" value="-35"></label>
-        <label class="slider"><span>height <output id="elOut">35°</output></span><input type="range" id="el" min="-80" max="85" value="35"></label>
+        <h3>cahaya</h3>
+        <label class="slider"><span>keliling <output id="azOut">-35°</output></span><input type="range" id="az" min="-180" max="180" value="-35"></label>
+        <label class="slider"><span>ketinggian <output id="elOut">35°</output></span><input type="range" id="el" min="-80" max="85" value="35"></label>
       </div>
 
       <div class="note n2">
         <span class="pin pin-blue" aria-hidden="true"></span>
-        <h3>lens</h3>
-        <label class="slider"><span>field of view <output id="fovOut">55°</output></span><input type="range" id="fov" min="20" max="110" value="55"></label>
-        <label class="slider"><span>distance <output id="distOut">2.7</output></span><input type="range" id="dist" min="22" max="70" value="27"></label>
+        <h3>lensa</h3>
+        <label class="slider"><span>sudut pandang <output id="fovOut">55°</output></span><input type="range" id="fov" min="20" max="110" value="55"></label>
+        <label class="slider"><span>jarak <output id="distOut">2.7</output></span><input type="range" id="dist" min="22" max="70" value="27"></label>
       </div>
 
       <div class="note n3">
         <span class="pin pin-yellow" aria-hidden="true"></span>
-        <h3>ink</h3>
+        <h3>tinta</h3>
         <div class="ramps" id="ramps"></div>
-        <label class="own-ramp"><span>your own, dark to bright</span><input type="text" id="ownRamp" maxlength="40" spellcheck="false" placeholder=" .oO@"></label>
-        <label class="slider"><span>letter size <output id="sizeOut">12px</output></span><input type="range" id="size" min="7" max="18" value="12"></label>
+        <label class="own-ramp"><span>buatanmu sendiri, gelap ke terang</span><input type="text" id="ownRamp" maxlength="40" spellcheck="false" placeholder=" .oO@"></label>
+        <label class="slider"><span>ukuran huruf <output id="sizeOut">12px</output></span><input type="range" id="size" min="7" max="18" value="12"></label>
       </div>
 
       <div class="receipt" aria-live="off">
-        <h3>the math, live</h3>
+        <h3>matematikanya, langsung</h3>
         <div class="mat-row">
           <span class="mat-label">R =</span>
           <div class="matrix" id="matrix"></div>
         </div>
         <p class="formula">x' = <b id="fOut">1.92</b> · x / z<br>y' = <b id="fOut2">1.92</b> · y / z</p>
         <p class="formula">L = (<span id="lOut">-0.47, 0.57, -0.67</span>)</p>
-        <p class="formula small" id="statOut">cells 0 · drawn 0 · culled 0</p>
+        <p class="formula small" id="statOut">sel 0 · digambar 0 · dibuang 0</p>
       </div>
     </section>
   </section>
 
-  <nav class="dock" aria-label="Objects" id="objects"></nav>
+  <nav class="dock" aria-label="Objek" id="objects"></nav>
+  <div class="watermark-row">
+    <a class="watermark" href="https://github.com/naenalie" title="dibuat oleh naenalie">
+      <span class="wm-string" aria-hidden="true"></span>
+    <svg class="koala" viewBox="0 0 64 64" aria-hidden="true">
+      <g stroke-width="2.5" stroke-linejoin="round">
+        <circle class="k-ear" cx="13" cy="22" r="11"/>
+        <circle class="k-ear" cx="51" cy="22" r="11"/>
+        <circle class="k-ear-in" cx="14" cy="23" r="5.5"/>
+        <circle class="k-ear-in" cx="50" cy="23" r="5.5"/>
+        <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18"/>
+      </g>
+      <ellipse class="k-nose" cx="32" cy="38" rx="6" ry="7.5"/>
+      <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#fff" opacity=".7"/>
+      <circle class="k-eye" cx="22.5" cy="33" r="2.4"/>
+      <circle class="k-eye" cx="41.5" cy="33" r="2.4"/>
+      <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2"/>
+      <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2"/>
+      <path class="k-mouth" d="M29 47.5q3 2.4 6 0"/>
+    </svg>
+      <span class="wm-name">naenalie</span>
+    </a>
+  </div>
   <div class="grass" aria-hidden="true"></div>
   <input type="file" id="objFile" accept=".obj,text/plain" hidden>
 </main>
 
 <footer class="foot">
-  <p>made from scratch by <a href="https://github.com/naenalie">naenalie</a> · <a href="https://github.com/naenalie/ascii-3d-engine">source on GitHub</a> · MIT</p>
+  <p>dibuat dari nol oleh <a href="https://github.com/naenalie">naenalie</a> · <a href="https://github.com/naenalie/ascii-3d-engine">kode di GitHub</a> · MIT</p>
 </footer>
 
-<script type="module" src="js/app.js?v=2"></script>
+<script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

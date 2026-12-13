@@ -229,6 +229,7 @@ h1 .script {
 }
 .chain-tag[aria-pressed="true"] .num { color: var(--ink); }
 .chain-tag[aria-pressed="true"] .word { font-size: 22px; }
+.chain-tag:not([aria-pressed="true"]) .word.long { font-size: 13px; }
 .chain-tag[aria-pressed="true"]::after { /* the little pin on the active tag */
   content: ''; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px;
   border-radius: 50%; background: var(--red); border: 2px solid var(--ink);
@@ -570,6 +571,59 @@ input[type=range]:focus-visible { outline: 3px solid var(--red); outline-offset:
 .foot { max-width: 1180px; margin: 0 auto; padding: 18px 22px 34px; color: #dfe2ff; font-size: 17px; }
 
 /* ---------------------------------------------------------- phones */
+/* watermark: a little paper luggage tag with the koala, hung in the grass corner */
+.watermark-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -14px;
+  padding: 0 10px 18px;
+  position: relative;
+  z-index: 1;
+}
+.watermark {
+  --fill: var(--paper);
+  --r: 10px 18px 10px 10px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px 5px 8px;
+  color: var(--ink);
+  text-decoration: none;
+  transform: rotate(-4deg);
+  transform-origin: 90% 0;
+  transition: transform .2s;
+}
+.watermark::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  background: var(--fill);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--r);
+  filter: url(#rough);
+  box-shadow: 3px 3px 0 var(--bean);
+}
+.watermark:hover, .watermark:focus-visible { transform: rotate(2deg); }
+.wm-string { /* the bit of string tying the tag to the fence of grass */
+  position: absolute; right: 18px; top: -16px; width: 2px; height: 18px;
+  background: var(--ink); transform: rotate(14deg);
+}
+.wm-string::after {
+  content: ''; position: absolute; left: -4px; bottom: -6px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--lettuce); border: 2px solid var(--ink);
+}
+.watermark .koala { width: 40px; height: 40px; flex: none; }
+.koala g { stroke: var(--ink); }
+.koala .k-ear, .koala .k-head { stroke: var(--ink); }
+.koala .k-ear { fill: #9aa3c4; }
+.koala .k-ear-in { fill: #f4b3bf; stroke: none; }
+.koala .k-head { fill: #bfc6de; }
+.koala .k-nose, .koala .k-eye { fill: var(--ink); }
+.koala .k-cheek { fill: var(--orange); opacity: .55; }
+.koala .k-mouth { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.wm-name { font-family: 'Caveat', var(--hand); font-weight: 700; font-size: 23px; line-height: 1; }
+
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
   .plot { margin: 10px 6px 0; }
@@ -586,6 +640,9 @@ input[type=range]:focus-visible { outline: 3px solid var(--red); outline-offset:
   .chain-tag .word { font-size: 13px; }
   .chain-tag[aria-pressed="true"] { min-width: 82px; padding: 0 10px; }
   .chain-tag[aria-pressed="true"] .word { font-size: 18px; }
+  .chain-tag:not([aria-pressed="true"]) .word.long { font-size: 10.5px; }
+  .wm-name { font-size: 19px; }
+  .watermark .koala { width: 36px; height: 36px; }
   .card { padding: 22px 12px 16px; }
   .card-title { font-size: 32px; }
   .screen-wrap { padding: 6px; }

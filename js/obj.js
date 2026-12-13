@@ -14,20 +14,20 @@ export function parseOBJ(text) {
     const parts = line.split(/\s+/);
     if (parts[0] === 'v' && parts.length >= 4) {
       const x = +parts[1], y = +parts[2], z = +parts[3];
-      if ([x, y, z].some((n) => !Number.isFinite(n))) throw new Error('Bad vertex: ' + line.slice(0, 40));
+      if ([x, y, z].some((n) => !Number.isFinite(n))) throw new Error('Verteks rusak: ' + line.slice(0, 40));
       verts.push([x, y, z]);
     } else if (parts[0] === 'f' && parts.length >= 4) {
       const ids = parts.slice(1).map((tok) => {
         const n = parseInt(tok.split('/')[0], 10);
-        if (!Number.isFinite(n) || n === 0) throw new Error('Bad face: ' + line.slice(0, 40));
+        if (!Number.isFinite(n) || n === 0) throw new Error('Face rusak: ' + line.slice(0, 40));
         return n < 0 ? verts.length + n : n - 1;
       });
       faces.push(ids);
     }
   }
-  if (!verts.length || !faces.length) throw new Error('No vertices or faces found');
+  if (!verts.length || !faces.length) throw new Error('Tidak ada verteks atau face di file ini');
   for (const f of faces) for (const i of f) {
-    if (i < 0 || i >= verts.length) throw new Error('Face points at a missing vertex');
+    if (i < 0 || i >= verts.length) throw new Error('Ada face yang menunjuk verteks yang tidak ada');
   }
   return { verts, faces };
 }

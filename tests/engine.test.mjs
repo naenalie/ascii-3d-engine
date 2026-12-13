@@ -78,8 +78,8 @@ f 1/1 2/1/1 3//1 -1
 `);
   assert.equal(verts.length, 4);
   assert.deepEqual(faces[0], [0, 1, 2, 3]);
-  assert.throws(() => parseOBJ('v 0 0 0\nf 1 2 3\n'), /missing vertex/);
-  assert.throws(() => parseOBJ('hello'), /No vertices/);
+  assert.throws(() => parseOBJ('v 0 0 0\nf 1 2 3\n'), /verteks yang tidak ada/);
+  assert.throws(() => parseOBJ('hello'), /Tidak ada verteks/);
 });
 
 test('a cube in front of the camera covers the middle cell', () => {

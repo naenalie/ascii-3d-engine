@@ -25,38 +25,38 @@ const mat = (name, dark, mid, light) => ({ name, tones: [dark, mid, light] });
 export const OBJECTS = [
   {
     id: 'donut',
-    label: 'Donut',
-    note: 'A torus: a circle spun around an axis.',
+    label: 'Donat',
+    note: 'Torus: lingkaran yang diputar mengelilingi sebuah sumbu.',
     build: () => buildMesh([torusPart(1, 0.45, 56, 24, 0)], [mat('dough', C.orange, C.yellow, C.cream)]),
   },
   {
     id: 'cube',
-    label: 'Cube',
-    note: 'Six flat faces. Sharp edges keep their own normals.',
+    label: 'Kubus',
+    note: 'Enam sisi datar. Tepi yang tajam tetap punya normalnya sendiri.',
     build: () => buildMesh([cubePart(1, 0)], [mat('box', C.lettuce, C.yellow, C.cream)]),
   },
   {
     id: 'sphere',
-    label: 'Ball',
-    note: 'A half circle spun around Y. The poles are welded shut.',
+    label: 'Bola',
+    note: 'Setengah lingkaran yang diputar di sumbu Y. Kedua kutubnya dilas rapat.',
     build: () => buildMesh([spherePart(1, 36, 20, 0)], [mat('ball', C.mist, C.lettuce, C.cream)]),
   },
   {
     id: 'knot',
-    label: 'Knot',
-    note: 'A tube pulled along a (2,3) torus knot curve.',
+    label: 'Simpul',
+    note: 'Tabung yang ditarik sepanjang kurva simpul torus (2,3).',
     build: () => buildMesh([knotPart(2, 3, 240, 12, 0.36, 0)], [mat('knot', C.orange, C.orange, C.cream)]),
   },
   {
     id: 'tree',
-    label: 'Tree',
-    note: 'Three cones, a trunk, baubles and a star: 33 parts, one z-buffer.',
+    label: 'Pohon',
+    note: 'Tiga kerucut, batang, bola hias, dan bintang: 33 bagian, satu z-buffer.',
     build: buildTree,
   },
   {
     id: 'mug',
     label: 'Mug .obj',
-    note: 'Loaded from assets/mug.obj, a plain text file of v and f lines.',
+    note: 'Dimuat dari assets/mug.obj, file teks biasa berisi baris v dan f.',
     async: true,
     build: async () => {
       const res = await fetch('assets/mug.obj');

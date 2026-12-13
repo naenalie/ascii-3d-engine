@@ -8,14 +8,14 @@ import { Screen } from './screen.js';
 const $ = (id) => document.getElementById(id);
 
 const MODE_INFO = {
-  points: ['points', '<b>Step 1, vertices.</b> Every corner is turned by the matrix R, then divided by its depth z. Near points get a bigger mark.'],
-  wire: ['wire', '<b>Step 2, edges.</b> Lines between projected corners. The z-buffer hides the ones behind the surface. Tick “show hidden lines” to see them dotted.'],
-  depth: ['depth', '<b>Step 3, the z-buffer.</b> Each cell keeps the nearest 1/z of all triangles over it. Near is dense and bright, far is thin and blue.'],
-  normals: ['normals', '<b>Step 4, normals.</b> The way each surface faces. Letters follow the surface ( - / | \\ ), and an o means it looks straight at you.'],
-  shade: ['shade', '<b>Step 5, light.</b> Brightness = light · normal plus a small shine, and brightness picks the letter. Move the light and watch the letters change.'],
+  points: ['titik', '<b>Tahap 1, verteks.</b> Setiap sudut diputar oleh matriks R, lalu dibagi dengan kedalamannya, z. Titik yang dekat dapat tanda lebih besar.'],
+  wire: ['rangka', '<b>Tahap 2, sisi.</b> Garis di antara sudut yang sudah diproyeksikan. Z-buffer menyembunyikan garis yang ada di balik permukaan. Centang “tampilkan garis tersembunyi” untuk melihatnya sebagai titik-titik.'],
+  depth: ['kedalaman', '<b>Tahap 3, z-buffer.</b> Tiap sel menyimpan 1/z terdekat dari semua segitiga di atasnya. Yang dekat rapat dan terang, yang jauh tipis dan biru.'],
+  normals: ['normal', '<b>Tahap 4, normal.</b> Arah hadap tiap permukaan. Hurufnya mengikuti permukaan ( - / | \\ ), dan huruf o berarti permukaan itu menghadap lurus ke kamu.'],
+  shade: ['cahaya', '<b>Tahap 5, cahaya.</b> Kecerahan = cahaya · normal ditambah sedikit kilau, lalu kecerahan memilih hurufnya. Geser cahayanya dan lihat hurufnya berubah.'],
 };
 
-const RAMP_NAMES = { classic: 'classic', donut: 'donut', blocks: 'blocks', dense: 'dense', binary: 'binary' };
+const RAMP_NAMES = { classic: 'klasik', donut: 'donat', blocks: 'blok', dense: 'rapat', binary: 'biner' };
 
 const ICONS = {
   donut: '<svg viewBox="0 0 50 50"><ellipse cx="25" cy="27" rx="21" ry="15" fill="#ee7302" stroke="#2b2840" stroke-width="2.5"/><ellipse cx="25" cy="25" rx="18" ry="11" fill="#f5b8c4" stroke="#2b2840" stroke-width="2"/><ellipse cx="25" cy="25" rx="6" ry="3.6" fill="#fbf1d9" stroke="#2b2840" stroke-width="2.5"/><path d="M14 20l2 1M33 18l1 2M36 27l2-1M17 30l1-2" stroke="#2b2840" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -56,7 +56,7 @@ function buildModes() {
     const b = document.createElement('button');
     b.className = 'chain-tag';
     b.dataset.mode = m;
-    b.innerHTML = `<span><span class="num">0${i + 1}</span><br><span class="word">${MODE_INFO[m][0]}</span></span>`;
+    b.innerHTML = `<span><span class="num">0${i + 1}</span><br><span class="word${MODE_INFO[m][0].length > 7 ? ' long' : ''}">${MODE_INFO[m][0]}</span></span>`;
     b.addEventListener('click', () => setMode(m));
     box.append(b);
   });
@@ -104,7 +104,7 @@ function buildDock() {
   }
   const up = document.createElement('button');
   up.className = 'dock-item upload';
-  up.innerHTML = `${ICONS.upload}<span>your .obj</span>`;
+  up.innerHTML = `${ICONS.upload}<span>.obj milikmu</span>`;
   up.addEventListener('click', () => $('objFile').click());
   box.append(up);
 }
@@ -125,7 +125,7 @@ async function loadObject(id) {
   try {
     mesh = await getMesh(id);
   } catch (err) {
-    toast('Could not load that one');
+    toast('Objek ini gagal dimuat');
     return;
   }
   state.objectId = id;
@@ -134,27 +134,27 @@ async function loadObject(id) {
 }
 
 function showObject(label, note) {
-  const name = label.replace(' .obj', '').toLowerCase();
-  $('objTagName').textContent = name;
-  $('stageTitle').textContent = 'The ' + name;
-  $('triChip').textContent = `${mesh.triCount.toLocaleString('en')} triangles`;
+  const title = label.replace(' .obj', '');
+  $('objTagName').textContent = title.toLowerCase();
+  $('stageTitle').textContent = title;
+  $('triChip').textContent = `${mesh.triCount.toLocaleString('id')} segitiga`;
   $('triChip').title = note;
 }
 
 function loadUserOBJ(file) {
   if (!file) return;
-  if (file.size > 8 * 1024 * 1024) { toast('That file is over 8 MB'); return; }
+  if (file.size > 8 * 1024 * 1024) { toast('File ini lebih dari 8 MB'); return; }
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const m = meshFromOBJ(String(reader.result), userMaterial());
-      if (m.triCount > 120000) { toast('Too many triangles for letters'); return; }
+      if (m.triCount > 120000) { toast('Segitiganya terlalu banyak untuk huruf'); return; }
       mesh = m;
       state.objectId = 'user';
       const name = file.name.replace(/\.obj$/i, '').slice(0, 18) || 'model';
-      showObject(name, 'Your file');
+      showObject(name, 'File milikmu');
       for (const b of document.querySelectorAll('.dock-item')) b.setAttribute('aria-pressed', String(b.classList.contains('upload')));
-      toast('Loaded ' + name);
+      toast(name + ' berhasil dimuat');
     } catch (err) {
       toast(err.message);
     }
@@ -199,7 +199,7 @@ function bindSliders() {
 function setSpin(on) {
   state.spin = on;
   $('spinBtn').setAttribute('aria-pressed', String(on));
-  $('spinLabel').textContent = on ? 'stop spinning' : 'spin it!';
+  $('spinLabel').textContent = on ? 'berhenti berputar' : 'putar lagi!';
 }
 
 // drag to turn, with a little momentum after you let go
@@ -268,7 +268,7 @@ async function copyText() {
   const text = frameToText(frame);
   try {
     await navigator.clipboard.writeText(text);
-    toast('Copied as text');
+    toast('Tersalin sebagai teks');
   } catch {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -276,7 +276,7 @@ async function copyText() {
     ta.select();
     document.execCommand('copy');
     ta.remove();
-    toast('Copied as text');
+    toast('Tersalin sebagai teks');
   }
 }
 
@@ -288,7 +288,7 @@ function savePNG() {
     a.download = `ascii-3d-${state.objectId}-${state.mode}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('Saved a picture');
+    toast('Gambar tersimpan');
   });
 }
 
@@ -313,7 +313,7 @@ function updateMath() {
   $('lOut').textContent = state.light.map((v) => v.toFixed(2)).join(', ');
   if (frame) {
     const s = frame.stats;
-    $('statOut').textContent = `cells ${frame.cols}×${frame.rows} · drawn ${s.drawn} · culled ${s.culled} tris`;
+    $('statOut').textContent = `sel ${frame.cols}×${frame.rows} · digambar ${s.drawn} · dibuang ${s.culled} segitiga`;
   }
 }
 
