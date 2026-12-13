@@ -164,6 +164,7 @@ a { color: var(--link); }
 }
 .st-sprout { width: clamp(44px, 6vw, 76px); height: clamp(44px, 6vw, 76px); transform: rotate(8deg) translateY(-10px); }
 .st-cube { width: clamp(46px, 6vw, 76px); height: clamp(46px, 6vw, 76px); transform: rotate(-8deg); }
+.br { display: none; }
 .in-word { width: 0.95em; height: 0.95em; margin: 0 0.02em; }
 .st-ball { width: clamp(40px, 5vw, 64px); height: clamp(40px, 5vw, 64px); margin-right: 8px; transform: rotate(-10deg); }
 .sticker.big { width: 96px; height: 96px; transform: rotate(-8deg); }
@@ -466,7 +467,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--link); outline-offs
   .lime-bar { font-size: 11px; padding: 5px 14px; }
 
   .cover { min-height: 0; padding-top: 52px; padding-bottom: 14px; }
-  .br { flex-basis: 100%; height: 6px; }
+  .br { display: block; flex-basis: 100%; height: 6px; }
   .cover .corner.tl { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ln { gap: 0 4px; }
   .ln2 { margin-top: 10px; }
