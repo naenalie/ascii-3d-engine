@@ -29,7 +29,7 @@ const ICONS = {
 
 const state = {
   R: mul(rotX(0.42), rotY(-0.5)),
-  dist: 3.2,
+  dist: 2.7,
   fov: 55,
   az: -35,
   el: 35,
@@ -41,7 +41,7 @@ const state = {
   smooth: true,
   xray: false,
   spin: true,
-  size: 11,
+  size: 12,
   objectId: 'donut',
 };
 
@@ -187,7 +187,7 @@ function bindSliders() {
   $('spinBtn').addEventListener('click', () => setSpin(!state.spin));
   $('resetBtn').addEventListener('click', () => {
     state.R = mul(rotX(0.42), rotY(-0.5));
-    az.value = -35; el.value = 35; fov.value = 55; dist.value = 32;
+    az.value = -35; el.value = 35; fov.value = 55; dist.value = 27;
     sync();
     setSpin(true);
   });
@@ -357,7 +357,7 @@ async function start() {
   setMode('shade');
   syncRamps();
   if (window.matchMedia('(max-width: 560px)').matches) {
-    $('size').value = 9;
+    $('size').value = 10;
     state.syncSliders();
   }
   try {
