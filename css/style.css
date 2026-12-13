@@ -475,8 +475,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--link); outline-offs
   .linkbar { width: 100%; margin-top: 70px; border-radius: 16px; font-size: 11px; padding: 7px 10px; justify-content: center; gap: 4px 8px; }
   .linkbar .hook { display: none; }
 
-  .stage-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .toc { grid-template-columns: minmax(0, 1fr); }
+  .stage-grid { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  .toc { display: contents; }
+  .toc-title { order: 1; align-self: flex-start; margin: 0; }
+  .toc-rows { order: 2; }
+  .center { order: 3; }
+  .toc .check-card { order: 4; }
+  .settings { order: 5; }
   .toc-rows { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px; scrollbar-width: thin; }
   .step-row { flex: none; }
   .step-sub { display: none; }
